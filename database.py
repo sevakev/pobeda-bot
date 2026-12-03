@@ -84,15 +84,21 @@ class Database:
             )
             await db.commit()
 
-    async def is_allowed(self, user_id: int) -> bool:
-        async with aiosqlite.connect(self.db_path) as db:
-            cur = await db.execute(
-                """SELECT 1 FROM users WHERE user_id=? AND is_active=1
-                   UNION
-                   SELECT 1 FROM allowed_users WHERE user_id=?""",
-                (user_id, user_id)
-            )
-            return bool(await cur.fetchone())
+ async def is_allowed(self, user_id: int) -> bool:
+    async with aiosqlite.connect(self.db_path) as db:
+        # Проверяем в allowed_users
+        cur = await db.execute(
+            "SELECT 1 FROM allowed_users WHERE user_id=?",
+            (user_id,)
+        )
+        if await cur.fetchone():
+            return True
+        # Проверяем активных пользователей с правами
+        cur = await db.execute(
+            "SELECT 1 FROM users WHERE user_id=? AND is_active=1 AND is_admin=1",
+            (user_id,)
+        )
+        return bool(await cur.fetchone())
 
     async def is_admin(self, user_id: int) -> bool:
         async with aiosqlite.connect(self.db_path) as db:
