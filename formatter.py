@@ -25,7 +25,7 @@ def build_caption(
         name = model
     else:
         name = f"{brand} {model}"
-    if storage and storage != "__skip__":
+    if storage and storage not in (None, "__skip__", "Без памяти"):
         name += f" {storage}"
 
     # Состояние
