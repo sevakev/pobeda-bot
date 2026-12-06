@@ -20,7 +20,11 @@ def build_caption(
     cat_label = CATEGORIES.get(category, category)
 
     # Заголовок
-    name = f"{brand} {model}"
+       skip_brands = {"другой", "другой производитель", "other"}
+    if brand.lower().strip() in skip_brands:
+        name = model
+    else:
+        name = f"{brand} {model}"
     if storage and storage != "__skip__":
         name += f" {storage}"
 
